@@ -4,9 +4,11 @@ use experimental qw(lexical_subs signatures);
 
 use Test::More;
 use Perl::Standalone::QRCode;
+use lib 't/lib';
+use QRCodeTest ();
 
 my $class = 'Perl::Standalone::QRCode';
-my $target = Perl::Standalone::Native::target();
+my $target = QRCodeTest::require_target();
 my $qr = $class->new('https://github.com/skaji');
 is $qr->size, 25, 'smallest version for a 24-byte URL at level M';
 is length($qr->bitmap), 79, 'one continuous packed bit string';

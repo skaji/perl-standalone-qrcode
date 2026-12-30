@@ -6,6 +6,10 @@ use Test::More;
 use Compress::Raw::Zlib ();
 use File::Temp ();
 use Perl::Standalone::QRCode;
+use lib 't/lib';
+use QRCodeTest ();
+
+QRCodeTest::require_target();
 
 my $class = 'Perl::Standalone::QRCode';
 my $payload = "perl\x00QR\xff";

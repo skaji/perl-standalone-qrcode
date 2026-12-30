@@ -32,7 +32,8 @@
       "test" : {
          "requires" : {
             "File::Temp" : "0",
-            "Test::More" : "0"
+            "Test::More" : "0",
+            "lib" : "0"
          }
       }
    },
