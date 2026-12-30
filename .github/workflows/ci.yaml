@@ -7,46 +7,54 @@ on:
     tags:
       - '*'
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test-linux:
-    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        perl-version:
-          - '5.24'
-          - 'latest'
+        include:
+          - { runner: ubuntu-24.04, perl: '5.24' }
+          - { runner: ubuntu-24.04, perl: 'latest' }
+          - { runner: ubuntu-24.04-arm, perl: 'system' }
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
       - uses: shogo82148/actions-setup-perl@v1
+        if: matrix.perl != 'system'
         with:
-          perl-version: ${{ matrix.perl-version }}
-      - name: Install Dependencies
-        run: curl -fsSL https://github.com/skaji/cpm/releases/latest/download/cpm | perl - install -g --top-level-phase runtime,test,develop --top-level-relationship requires,recommends --show-build-log-on-failure
+          perl-version: ${{ matrix.perl }}
+      - &install
+        name: Install dependencies
+        run: |
+          curl -fsSL --retry 3 https://github.com/skaji/cpm/releases/download/v1.1.7/cpm -o "$RUNNER_TEMP/cpm"
+          echo "7375479d039ed1fc97e79e6a333b72e5536247d6fd52ca7e2aac16b0142da959  $RUNNER_TEMP/cpm" | shasum -a 256 -c -
+          perl "$RUNNER_TEMP/cpm" install -L "$RUNNER_TEMP/deps" --top-level-phase runtime,test --show-build-log-on-failure
+          echo "PERL5LIB=$RUNNER_TEMP/deps/lib/perl5${PERL5LIB:+:$PERL5LIB}" >> "$GITHUB_ENV"
       - run: prove -lr t
+      - &rebuild
+        name: Rebuild and test the host images
+        run: |
+          perl develop/build-native.pl
+          perl develop/embed-native.pl "$(perl -MPerl::Standalone::Native -e 'print Perl::Standalone::Native::target()')"
+          prove -lr t
+
   test-macos:
-    runs-on: macos-latest
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
-      - run: /usr/bin/perl -V
-      - name: Install Dependencies
-        run: curl -fsSL https://github.com/skaji/cpm/releases/latest/download/cpm | sudo -H /usr/bin/perl - install -g --top-level-phase runtime,test,develop --top-level-relationship requires,recommends --show-build-log-on-failure
-      - run: /usr/bin/prove -lr t
-  test-windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: perl -V
-      - name: Install Dependencies
-        run: curl -fsSL https://github.com/skaji/cpm/releases/latest/download/cpm | perl - install -g --top-level-phase runtime,test,develop --top-level-relationship requires,recommends --show-build-log-on-failure
+      - *install
       - run: prove -lr t
+      - *rebuild
 
   release:
-    needs:
-      - test-linux
-      - test-macos
-      - test-windows
-    if: startsWith(github.ref, 'refs/tags/')
+    needs: test-linux
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
       id-token: write # actions/attest

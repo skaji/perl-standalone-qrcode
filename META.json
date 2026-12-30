@@ -1,5 +1,5 @@
 {
-   "abstract" : "blah blah blah",
+   "abstract" : "Generate and read QR codes without a compiler",
    "author" : [
       "Shoichi Kaji <skaji@cpan.org>"
    ],
@@ -21,7 +21,18 @@
       },
       "runtime" : {
          "requires" : {
-            "perl" : "v5.24.0"
+            "Carp" : "0",
+            "Compress::Raw::Zlib" : "0",
+            "Perl::Standalone::Native" : "v0.2.0",
+            "experimental" : "0",
+            "perl" : "v5.24.0",
+            "warnings" : "0"
+         }
+      },
+      "test" : {
+         "requires" : {
+            "File::Temp" : "0",
+            "Test::More" : "0"
          }
       }
    },
@@ -29,18 +40,36 @@
       "Perl::Standalone::QRCode" : {
          "file" : "lib/Perl/Standalone/QRCode.pm",
          "version" : "v0.0.1"
+      },
+      "Perl::Standalone::QRCode::Decoder::darwin_arm64" : {
+         "file" : "lib/Perl/Standalone/QRCode/Decoder/darwin_arm64.pm"
+      },
+      "Perl::Standalone::QRCode::Decoder::linux_amd64" : {
+         "file" : "lib/Perl/Standalone/QRCode/Decoder/linux_amd64.pm"
+      },
+      "Perl::Standalone::QRCode::Decoder::linux_arm64" : {
+         "file" : "lib/Perl/Standalone/QRCode/Decoder/linux_arm64.pm"
+      },
+      "Perl::Standalone::QRCode::Encoder::darwin_arm64" : {
+         "file" : "lib/Perl/Standalone/QRCode/Encoder/darwin_arm64.pm"
+      },
+      "Perl::Standalone::QRCode::Encoder::linux_amd64" : {
+         "file" : "lib/Perl/Standalone/QRCode/Encoder/linux_amd64.pm"
+      },
+      "Perl::Standalone::QRCode::Encoder::linux_arm64" : {
+         "file" : "lib/Perl/Standalone/QRCode/Encoder/linux_arm64.pm"
       }
    },
    "release_status" : "stable",
    "resources" : {
       "bugtracker" : {
-         "web" : "https://github.com/skaji/perl-standalone-qrcod/issues"
+         "web" : "https://github.com/skaji/perl-standalone-qrcode/issues"
       },
-      "homepage" : "https://github.com/skaji/perl-standalone-qrcod",
+      "homepage" : "https://github.com/skaji/perl-standalone-qrcode",
       "repository" : {
          "type" : "git",
-         "url" : "https://github.com/skaji/perl-standalone-qrcod.git",
-         "web" : "https://github.com/skaji/perl-standalone-qrcod"
+         "url" : "https://github.com/skaji/perl-standalone-qrcode.git",
+         "web" : "https://github.com/skaji/perl-standalone-qrcode"
       }
    },
    "version" : "v0.0.1",
