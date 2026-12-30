@@ -7,3 +7,8 @@ eg/ export-ignore
 example/ export-ignore
 maint/ export-ignore
 xt/ export-ignore
+develop/ export-ignore
+/native/ export-ignore
+/native/qrcodegen/* -whitespace
+/native/quirc/* -whitespace
+/native/stb/* -whitespace

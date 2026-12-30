@@ -3,3 +3,5 @@
 /MYMETA.*
 /_build_params
 /blib
+/local/
+/native-build/
