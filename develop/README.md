@@ -41,3 +41,22 @@ The upstream versions and licenses are recorded under
 [qrcodegen](../native/qrcodegen/), [quirc](../native/quirc/) and
 [stb](../native/stb/). When updating quirc, review the math calls in
 `identify.c` against [the builtin mappings](../native/builtins.h).
+
+## What to check before shipping
+
+- Run `prove -lr t` before and after embedding. The first run exercises the
+  committed images. The second exercises the new host images. A successful
+  cross-build alone tells you nothing about loading the other CPU's image.
+- The [release workflow](../.github/workflows/ci.yaml) archives the tagged
+  tree. CI rebuilds are tests only. Commit the generated modules together
+  with changes to the C sources or build flags. The CPAN archive excludes
+  `native/`, `develop/` and `eg/`.
+- For a new target, update both build scripts, the target list in
+  [QRCodeTest.pm](../t/lib/QRCodeTest.pm), the README and POD. Check that
+  `decode.t` and `roundtrip.t` actually run. Unsupported targets still run
+  the module loading and rendering tests. The macOS CI job runs only on
+  manual dispatch.
+
+See [the implementation notes](implementation.md) for the byte layouts,
+image limits and regression cases. The [example recipes](examples.md)
+cover cross-building from a Mac and recreating the single-file demo.
